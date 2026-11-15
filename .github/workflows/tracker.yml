@@ -85,7 +85,7 @@ jobs:
               duration = (updated - created).total_seconds()
               # Only delete runs that hit the ~6h self-hosted runner wall
               # (5h50m+). Manual/duplicate cancels finish in seconds-minutes.
-              if duration >= 21000:
+              if duration >= 5500:
                   print(r['id'])
           " > /tmp/runs_to_delete.txt
 
@@ -94,11 +94,11 @@ jobs:
             [ -z "$RUN_ID" ] && continue
             curl -s -X DELETE "${HEADERS[@]}" \
               "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID"
-            echo "Deleted 6h-wall run $RUN_ID"
+            echo "Deleted wall run $RUN_ID"
             DELETED=$((DELETED + 1))
           done < /tmp/runs_to_delete.txt
           rm -f /tmp/runs_to_delete.txt
-          echo "Cleanup complete. Deleted $DELETED run(s) that hit the 6-hour wall."
+          echo "Cleanup complete. Deleted $DELETED run(s) that hit the wall."
 
       - name: Checkout repository
         uses: actions/checkout@v4
